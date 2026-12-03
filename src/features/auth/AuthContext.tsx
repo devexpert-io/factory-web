@@ -13,6 +13,8 @@ export interface AuthContextValue {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  suppressReturnTo: boolean;
+  clearSuppressReturnTo: () => void;
   login: (email: string, password: string) => Promise<User>;
   register: (fullName: string, email: string, password: string) => Promise<User>;
   logout: () => Promise<void>;
@@ -24,12 +26,18 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(apiClient.getTokens()));
+  const [suppressReturnTo, setSuppressReturnTo] = useState<boolean>(false);
+
+  const clearSuppressReturnTo = useCallback(() => {
+    setSuppressReturnTo(false);
+  }, []);
 
   const applyAuthResponse = useCallback((auth: AuthResponse): User => {
     apiClient.setTokens({
       accessToken: auth.access_token,
       refreshToken: auth.refresh_token,
     });
+    setSuppressReturnTo(false);
     setUser(auth.user);
     return auth.user;
   }, []);
@@ -117,6 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Clear local session even if server logout fails
     } finally {
       apiClient.clearTokens();
+      setSuppressReturnTo(true);
       setUser(null);
     }
   }, []);
@@ -126,12 +135,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       isLoading,
       isAuthenticated: Boolean(user),
+      suppressReturnTo,
+      clearSuppressReturnTo,
       login,
       register,
       logout,
       refreshUser,
     }),
-    [user, isLoading, login, register, logout, refreshUser],
+    [
+      user,
+      isLoading,
+      suppressReturnTo,
+      clearSuppressReturnTo,
+      login,
+      register,
+      logout,
+      refreshUser,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

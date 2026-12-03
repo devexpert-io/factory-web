@@ -4,9 +4,10 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, api, apiClient } from '../../api';
 import { ToastProvider } from '../../components';
-import { AuthProvider } from './AuthContext';
+import { AuthProvider, useAuth } from './AuthContext';
 import { DEMO_PASSWORD } from './demoAccounts';
 import { LoginPage } from './LoginPage';
+import { ProtectedRoute } from './ProtectedRoute';
 
 function renderLogin() {
   return render(
@@ -38,8 +39,8 @@ describe('features/auth/LoginPage', () => {
     renderLogin();
 
     expect(screen.getByRole('button', { name: /Ana · Alumna/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Nino · Instructor/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Admin · Gestión/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Nino · Profesor/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Elena · Admin/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Sofía · Certificado 100%/i })).toBeInTheDocument();
     expect(screen.getByText(DEMO_PASSWORD)).toBeInTheDocument();
   });
@@ -89,7 +90,7 @@ describe('features/auth/LoginPage', () => {
     });
 
     renderLogin();
-    await user.click(screen.getByRole('button', { name: /Admin · Gestión/i }));
+    await user.click(screen.getByRole('button', { name: /Elena · Admin/i }));
 
     expect(await screen.findByText('Admin Home')).toBeInTheDocument();
   });
@@ -114,5 +115,78 @@ describe('features/auth/LoginPage', () => {
         'Credenciales inválidas o sesión expirada.',
       );
     });
+  });
+
+  it('clears returnTo state on explicit logout from a user-scoped protected route', async () => {
+    const user = userEvent.setup();
+    apiClient.setTokens({
+      accessToken: 'jwt_ana',
+      refreshToken: 'rt_ana_1234567890123456',
+    });
+    vi.spyOn(api, 'getCurrentUser').mockResolvedValue({
+      id: 'usr_student_ana',
+      email: 'ana.test@example.com',
+      full_name: 'Ana García López',
+      role: 'student',
+      avatar_initials: 'AG',
+      created_at: '2027-01-10T09:00:00Z',
+    });
+    vi.spyOn(api, 'logoutUser').mockResolvedValue(undefined);
+    vi.spyOn(api, 'loginUser').mockResolvedValue({
+      access_token: 'jwt_sofia',
+      refresh_token: 'rt_sofia_1234567890123456',
+      token_type: 'Bearer',
+      expires_in: 3600,
+      user: {
+        id: 'usr_student_sofia',
+        email: 'sofia.nunez@example.com',
+        full_name: 'Sofía Núñez Álvarez',
+        role: 'student',
+        avatar_initials: 'SN',
+        created_at: '2027-01-10T09:00:00Z',
+      },
+    });
+
+    function TicketPageWithLogout() {
+      const { logout } = useAuth();
+      return (
+        <div>
+          <span>Ana Private Ticket</span>
+          <button type="button" onClick={() => void logout()}>
+            Salir
+          </button>
+        </div>
+      );
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/support/tkt_ana_private']}>
+        <ToastProvider>
+          <AuthProvider>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/campus" element={<div>Campus Home</div>} />
+              <Route
+                path="/support/:ticketId"
+                element={
+                  <ProtectedRoute>
+                    <TicketPageWithLogout />
+                  </ProtectedRoute>
+                }
+              />
+            </Routes>
+          </AuthProvider>
+        </ToastProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Ana Private Ticket')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Salir' }));
+
+    const sofiaBtn = await screen.findByRole('button', { name: /Sofía · Certificado 100%/i });
+    await user.click(sofiaBtn);
+
+    expect(await screen.findByText('Campus Home')).toBeInTheDocument();
+    expect(screen.queryByText('Ana Private Ticket')).not.toBeInTheDocument();
   });
 });

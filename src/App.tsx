@@ -1,4 +1,5 @@
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
+import { useCallback } from 'react';
+import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { Compass } from 'lucide-react';
 import { AppShell, EmptyState, ToastProvider } from './components';
 import { AuthProvider, useAuth } from './features/auth/AuthContext';
@@ -41,6 +42,12 @@ function NotFoundPage() {
 
 function AppRoutes() {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = useCallback(async () => {
+    await logout();
+    navigate('/login', { replace: true, state: null });
+  }, [logout, navigate]);
 
   return (
     <AppShell
@@ -55,7 +62,7 @@ function AppRoutes() {
             }
           : null
       }
-      onLogout={logout}
+      onLogout={handleLogout}
     >
       <Routes>
         <Route path="/" element={<CatalogPage />} />

@@ -11,7 +11,7 @@ export interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, suppressReturnTo } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -20,7 +20,13 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
 
   if (!user) {
     const returnTo = `${location.pathname}${location.search}`;
-    return <Navigate to="/login" state={{ from: returnTo }} replace />;
+    return (
+      <Navigate
+        to="/login"
+        state={suppressReturnTo ? null : { from: returnTo }}
+        replace
+      />
+    );
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {

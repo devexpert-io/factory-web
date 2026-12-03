@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, KeyRound, Lock, Mail } from 'lucide-react';
 import { getReadableErrorMessage, isApiError } from '../../api';
@@ -7,10 +7,14 @@ import { useAuth } from './AuthContext';
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, type DemoAccount } from './demoAccounts';
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, clearSuppressReturnTo } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    clearSuppressReturnTo();
+  }, [clearSuppressReturnTo]);
 
   const returnTo = (location.state as { from?: string } | null)?.from;
 

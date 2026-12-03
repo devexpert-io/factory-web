@@ -132,12 +132,15 @@ export function CheckoutPage() {
     [],
   );
 
-  // Re-sync breakdown with backend whenever payment plan changes while a coupon is active
-  useEffect(() => {
-    if (course && appliedCouponCode) {
-      void runCouponValidation(course.id, paymentPlan, appliedCouponCode);
+  function handlePaymentPlanChange(nextPlan: PaymentPlan) {
+    if (nextPlan === paymentPlan) {
+      return;
     }
-  }, [course, paymentPlan, appliedCouponCode, runCouponValidation]);
+    setPaymentPlan(nextPlan);
+    if (course && appliedCouponCode) {
+      void runCouponValidation(course.id, nextPlan, appliedCouponCode);
+    }
+  }
 
   const pricing = useMemo(() => {
     if (!course) {
@@ -336,7 +339,7 @@ export function CheckoutPage() {
             <div className="grid gap-3 sm:grid-cols-2">
               <button
                 type="button"
-                onClick={() => setPaymentPlan('single')}
+                onClick={() => handlePaymentPlanChange('single')}
                 aria-pressed={paymentPlan === 'single'}
                 className={`rounded-[10px] border p-4 text-left transition-colors cursor-pointer ${
                   paymentPlan === 'single'
@@ -355,7 +358,7 @@ export function CheckoutPage() {
 
               <button
                 type="button"
-                onClick={() => setPaymentPlan('installments_3')}
+                onClick={() => handlePaymentPlanChange('installments_3')}
                 aria-pressed={paymentPlan === 'installments_3'}
                 className={`rounded-[10px] border p-4 text-left transition-colors cursor-pointer ${
                   paymentPlan === 'installments_3'

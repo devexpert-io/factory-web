@@ -26,7 +26,7 @@ export const DEMO_ACCOUNTS: readonly DemoAccount[] = [
   },
   {
     id: 'usr_instructor_nino',
-    label: 'Nino · Instructor',
+    label: 'Nino · Profesor',
     fullName: 'Nino Ruano Martín',
     email: 'nino.test@example.com',
     role: 'instructor',
@@ -36,7 +36,7 @@ export const DEMO_ACCOUNTS: readonly DemoAccount[] = [
   },
   {
     id: 'usr_admin_campus',
-    label: 'Admin · Gestión',
+    label: 'Elena · Admin',
     fullName: 'Elena Vidal Ruiz',
     email: 'admin@factory-campus.example',
     role: 'admin',

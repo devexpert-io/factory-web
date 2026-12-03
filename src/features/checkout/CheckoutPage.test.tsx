@@ -79,6 +79,7 @@ describe('features/checkout/CheckoutPage', () => {
     await user.click(screen.getByRole('button', { name: 'Aplicar' }));
 
     await waitFor(() => {
+      expect(validateSpy).toHaveBeenCalledTimes(1);
       expect(validateSpy).toHaveBeenCalledWith({
         course_id: 'crs_testing_ci',
         payment_plan: 'installments_3',
@@ -90,6 +91,17 @@ describe('features/checkout/CheckoutPage', () => {
     expect(screen.getByText('-119,80 €')).toBeInTheDocument();
     expect(screen.getByText('+23,96 €')).toBeInTheDocument();
     expect(screen.getAllByText('167,72 €').length).toBeGreaterThanOrEqual(3);
+    expect(validateSpy).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: /Pago único/i }));
+    await waitFor(() => {
+      expect(validateSpy).toHaveBeenCalledTimes(2);
+      expect(validateSpy).toHaveBeenLastCalledWith({
+        course_id: 'crs_testing_ci',
+        payment_plan: 'single',
+        coupon_code: 'CAMPUS20',
+      });
+    });
   });
 
   it('displays Spanish reason when coupon is expired or invalid', async () => {
