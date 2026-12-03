@@ -161,7 +161,7 @@ export function AdminOrdersTab() {
                   <th className="px-4 py-3">Pedido</th>
                   <th className="px-4 py-3">Comprador</th>
                   <th className="px-4 py-3">Curso / Plan</th>
-                  <th className="px-4 py-3 text-right">Pagado / Total</th>
+                  <th className="px-4 py-3 text-right whitespace-nowrap">Pagado / Total</th>
                   <th className="px-4 py-3">Estado</th>
                   <th className="px-4 py-3 text-right">Acciones</th>
                 </tr>
@@ -169,10 +169,10 @@ export function AdminOrdersTab() {
               <tbody className="divide-y divide-[#E2E8F0]">
                 {filteredOrders.map((order) => (
                   <tr key={order.id} className="hover:bg-[#F8FAFC]">
-                    <td className="px-4 py-3.5 align-top">
+                    <td className="px-4 py-3.5 align-top whitespace-nowrap">
                       <Link
                         to={`/orders/${order.id}`}
-                        className="font-mono-code font-semibold text-[#2563EB] hover:underline"
+                        className="font-mono-code font-semibold whitespace-nowrap text-[#2563EB] hover:underline"
                       >
                         {order.order_number}
                       </Link>
@@ -199,7 +199,7 @@ export function AdminOrdersTab() {
                       </div>
                     </td>
 
-                    <td className="px-4 py-3.5 text-right align-top">
+                    <td className="px-4 py-3.5 text-right align-top whitespace-nowrap">
                       <div className="font-semibold text-[#0F172A]">
                         <Money cents={order.paid_cents} mono />
                       </div>
@@ -213,17 +213,17 @@ export function AdminOrdersTab() {
                       )}
                     </td>
 
-                    <td className="px-4 py-3.5 align-top">
+                    <td className="px-4 py-3.5 align-top whitespace-nowrap">
                       <StatusPresentationBadge meta={getOrderStatusMeta(order.status)} />
                     </td>
 
-                    <td className="px-4 py-3.5 text-right align-top">
+                    <td className="px-4 py-3.5 text-right align-top whitespace-nowrap">
                       <div className="flex items-center justify-end gap-2">
                         <Link
                           to={`/orders/${order.id}`}
-                          className="fc-btn-secondary !px-2.5 !py-1.5 text-[12px]"
+                          className="fc-btn-secondary whitespace-nowrap !px-2.5 !py-1.5 text-[12px]"
                         >
-                          <ExternalLink className="h-3.5 w-3.5" />
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                           Detalle
                         </Link>
                         {order.can_full_refund && (
@@ -233,9 +233,9 @@ export function AdminOrdersTab() {
                               setRefundTarget(order);
                               setRefundReason('');
                             }}
-                            className="fc-btn-danger !px-2.5 !py-1.5 text-[12px]"
+                            className="fc-btn-danger whitespace-nowrap !px-2.5 !py-1.5 text-[12px]"
                           >
-                            <RotateCcw className="h-3.5 w-3.5" />
+                            <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                             Reembolso total
                           </button>
                         )}

@@ -154,7 +154,7 @@ export function LoginPage() {
               Cuentas 100 % sintéticas sembradas en SQLite. Un clic inicia sesión automáticamente.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#BFDBFE] bg-[#DBEAFE] px-2.5 py-0.5 text-[11px] font-semibold text-[#1D4ED8]">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#BFDBFE] bg-[#DBEAFE] px-2.5 py-0.5 text-[11px] font-semibold text-[#1D4ED8]">
             <KeyRound className="h-3 w-3" />
             Demo
           </span>
@@ -179,10 +179,13 @@ export function LoginPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[14px] font-semibold text-[#0F172A] group-hover:text-[#1D4ED8]">
+                    <span className="shrink-0 whitespace-nowrap text-[14px] font-semibold text-[#0F172A] group-hover:text-[#1D4ED8]">
                       {account.label}
                     </span>
-                    <span className="font-mono-code text-[11px] text-[#64748B] truncate">
+                    <span
+                      title={account.email}
+                      className="min-w-0 truncate font-mono-code text-[11px] text-[#64748B]"
+                    >
                       {account.email}
                     </span>
                   </div>
